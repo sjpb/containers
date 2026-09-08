@@ -1,0 +1,37 @@
+#!/home/steveb/Documents/containers/venv/bin/python3
+import sys, argparse, subprocess
+from pathlib import Path
+
+CONTAINERDIR = Path(sys.argv[0]).resolve().parent
+print(CONTAINERDIR)
+
+def build(args):
+  if not (CONTAINERDIR / args.image).exists():
+    exit(f"No definition found for {args.image} in {CONTAINERDIR}")
+  subprocess.run(["podman", "build", "-t", args.image, CONTAINERDIR / args.image])
+  print(args.image)
+
+def run(args):
+  if not (CONTAINERDIR / args.container).exists():
+    exit(f"No definition found for {args.container} in {CONTAINERDIR}")
+  ctr_args = []
+  with open(CONTAINERDIR / args.container / "args") as fctr_args:
+    for line in fctr_args:
+      ctr_args.append(line.strip())
+  print(ctr_args)
+  subprocess.run(f"podman run {' '.join(ctr_args)} {args.container}", shell=True)
+
+
+parser = argparse.ArgumentParser()
+subparsers = parser.add_subparsers(required=True)
+parser_build = subparsers.add_parser("build")
+parser_build.add_argument('image', type=str)
+parser_build.set_defaults(func=build)
+
+parser_run = subparsers.add_parser("run")
+parser_run.add_argument('container', type=str)
+parser_run.set_defaults(func=run)
+
+args = parser.parse_args()
+print(args)
+args.func(args)

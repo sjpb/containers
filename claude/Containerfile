@@ -1,0 +1,11 @@
+FROM ubuntu:24.04
+
+RUN apt update
+RUN apt upgrade -y
+RUN apt install -y curl gnupg
+RUN install -d -m 0755 /etc/apt/keyrings
+RUN curl -fsSL https://downloads.claude.ai/keys/claude-code.asc \
+    -o /etc/apt/keyrings/claude-code.asc
+RUN echo "deb [signed-by=/etc/apt/keyrings/claude-code.asc] https://downloads.claude.ai/claude-code/apt/stable stable main" | tee /etc/apt/sources.list.d/claude-code.list
+RUN apt update -y
+RUN apt install -y claude-code
