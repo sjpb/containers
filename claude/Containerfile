@@ -2,10 +2,14 @@ FROM ubuntu:24.04
 
 RUN apt update
 RUN apt upgrade -y
-RUN apt install -y curl gnupg
+RUN apt install -y curl gnupg git python3 python3-venv wget
 RUN install -d -m 0755 /etc/apt/keyrings
 RUN curl -fsSL https://downloads.claude.ai/keys/claude-code.asc \
     -o /etc/apt/keyrings/claude-code.asc
 RUN echo "deb [signed-by=/etc/apt/keyrings/claude-code.asc] https://downloads.claude.ai/claude-code/apt/stable stable main" | tee /etc/apt/sources.list.d/claude-code.list
-RUN apt update -y
+RUN apt update
 RUN apt install -y claude-code
+RUN wget -O /tmp/claude-code.deb https://github.com/cli/cli/releases/download/v2.102.0/gh_2.102.0_linux_amd64.deb && \
+    apt install -y /tmp/claude-code.deb
+RUN echo '{ "hasCompletedOnboarding": true }' > /root/.claude.json
+COPY transcript.py /usr/local/bin/transcript
