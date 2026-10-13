@@ -1,3 +1,4 @@
 -it
 -v
-$PWD:/home
+$PWD:/home/$(basename $PWD)
+--secret claude_token,type=env,target=CLAUD_CODE_OAUTH_TOKEN
