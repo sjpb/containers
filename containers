@@ -1,9 +1,9 @@
-#!/home/steve/Documents/containers/venv/bin/python3
-import sys, argparse, subprocess
+#!/usr/bin/env python3
+import sys, argparse, subprocess, importlib
 from pathlib import Path
 
 CONTAINERDIR = Path(sys.argv[0]).resolve().parent
-print(CONTAINERDIR)
+print('CONTAINERDIR:', CONTAINERDIR)
 
 def build(args):
   if not (CONTAINERDIR / args.image).exists():
@@ -14,14 +14,19 @@ def build(args):
 def run(args):
   if not (CONTAINERDIR / args.container).exists():
     exit(f"No definition found for {args.container} in {CONTAINERDIR}")
-  ctr_args = []
-  with open(CONTAINERDIR / args.container / "args") as fctr_args:
-    for line in fctr_args:
-      ctr_args.append(line.strip())
-  ctr_args.extend(args.extra)
-  print(ctr_args)
-  subprocess.run(f"podman run {' '.join(ctr_args)} {args.container}", shell=True)
-
+  
+  podman_opts = []
+  run_args = []
+  
+  if (CONTAINERDIR / args.container / "prerun.py").exists():
+    mod = importlib.import_module(args.container, args.container)
+    podman_opts, run_args = mod.prerun(args)
+  
+  if not run_args:
+    run_args = [args.container]
+  cmd = ["podman"] + podman_opts + ["run"] + run_args
+  print(cmd)
+  subprocess.run(cmd)
 
 parser = argparse.ArgumentParser()
 subparsers = parser.add_subparsers(required=True)
@@ -35,5 +40,5 @@ parser_run.set_defaults(func=run)
 parser_run.add_argument('extra', nargs=argparse.REMAINDER, help="Additional arguments to pass to the container")
 
 args = parser.parse_args()
-#print(args)
+print(args)
 args.func(args)

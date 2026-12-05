@@ -1,6 +1,0 @@
--it
--v
-$PWD:/home/$(basename $PWD)
---secret claude_token,type=env,target=CLAUDE_CODE_OAUTH_TOKEN
---workdir /home/$(basename $PWD)
---name "claude-$(basename $PWD)"
