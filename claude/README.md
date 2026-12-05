@@ -1,5 +1,5 @@
 Run claude code in a container, with the current directory mounted in at
-`/home/$CWD`.
+`/home/$CWD`. The container is named `claude-$CWD`.
 
 A claude OIDC token must be provided as a podman secret to auth.
 
